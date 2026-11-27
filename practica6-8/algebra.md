@@ -438,11 +438,167 @@ d) Consulta SQL con verificación de resultado: En este último punto comprobamo
 
 
 
-* Consulta 1: 
+* **Consulta 1:**
 
 
 
-!\[Consulta1](evidencias/Consulta1.png)
+!\[Consulta1](/evidencias/imagen1.png)
+
+
+
+*Este código responde a la pregunta del tipo: ¿Cuántos sismos registrados caen en cada rango de magnitud según los filtros aplicados?* 
+
+
+
+*Escritura en álgebra relacional:*
+
+
+
+*T1 = ρ\_s(dim\_sismos) ⋈ (s.id\_sismo = f.id\_sismo) ρ\_f(fact\_impacto\_sismos\_imputed)*
+
+*T2 = T1 ⋈ (f.id\_tiempo = t.id\_tiempo) ρ\_t(dim\_tiempo)*
+
+*T3 = σ\_{filtros\_dinamicos} (T2)*
+
+*T4 = π\_{CASE(s.magnitud) -> rango\_magnitud} (T3)*
+
+*Resultado = γ\_{rango\_magnitud; count(\*) -> cantidad} (T4)*
+
+
+
+*Árbol:*
+
+
+
+*!\[arbol\_consulta1](/evidencias/arbol\_consulta1.png)*
+
+
+
+*Operador que hace el trabajo pesado: La doble reunión sobre fact\_impacto\_sismos\_imputed. La tabla de hechos concentra el mayor volumen de datos; cruzarla primero con dim\_sismos y luego con dim\_tiempo exige emparejar todas las filas por llave foránea antes de clasificar cada registro en su rango.*
+
+
+
+* ***Consulta 2:*** 
+
+
+
+!\[Consulta1](/evidencias/imagen2.png)
+
+
+
+Este código responde a la pregunta del tipo: ¿Cuál es la suma total de población afectada (en riesgo) por cada entidad federativa?
+
+
+
+Escritura en álgebra relacional:
+
+
+
+T1 = ρ\_f(fact\_impacto\_sismos\_imputed) ⋈ (f.id\_zonas = z.id\_zonas) ρ\_z(dim\_zonas)
+
+Resultado = γ\_{z.nom\_ent; sum(f.poblacion\_afectada) -> poblacion\_riesgo} (T1)
+
+
+
+Árbol:
+
+
+
+*!\[arbol\_consulta2](/evidencias/arbol\_consulta2.png)*
+
+
+
+*Operador que hace el trabajo pesado: La reunión seguida de la agrupación. Al no existir ninguna selección previa que reduzca filas, el motor recorre la tabla de hechos completa para emparejar cada fila con su entidad en dim\_zonas y después acumular la suma (SUM) por estado.*
+
+
+
+* **Consulta 3:** 
+
+
+
+!\[Consulta3](/evidencias/imagen3.png)
+
+
+
+Este código responde a la pregunta del tipo: ¿Cuántos sismos y qué magnitud promedio registra cada entidad federativa según los filtros activos?
+
+
+
+Escritura en álgebra relacional:
+
+
+
+T1 = ρ\_s(dim\_sismos) ⋈ (s.id\_sismo = f.id\_sismo) ρ\_f(fact\_impacto\_sismos\_imputed)
+
+T2 = T1 ⋈ (f.id\_zonas = z.id\_zonas) ρ\_z(dim\_zonas)
+
+T3 = T2 ⋈ (f.id\_tiempo = t.id\_tiempo) ρ\_t(dim\_tiempo)
+
+T4 = σ\_{filtros\_dinamicos} (T3)
+
+T5 = γ\_{z.nom\_ent; count(\*) -> numero\_sismos, avg(s.magnitud) -> magnitud\_promedio} (T4)
+
+Resultado = π\_{z.nom\_ent -> nombre, numero\_sismos, magnitud\_promedio} (T5)
+
+
+
+Árbol:
+
+
+
+*!\[arbol\_consulta3](/evidencias/arbol\_consulta3.png)*
+
+
+
+*Operador que hace el trabajo pesado: La triple reunión (conocida como star join) centrada en fact\_impacto\_sismos\_imputed. El motor debe ensamblar tuplas de cuatro tablas distintas antes de poder agrupar por z.nom\_ent y calcular tanto el conteo como el promedio.*
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
