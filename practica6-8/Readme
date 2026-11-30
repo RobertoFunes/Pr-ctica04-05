@@ -1,0 +1,9 @@
+Verification Test 
+
+Tested by: Martínez Ruíz César Javier
+
+Date: 29-11-2026
+
+Commit hash: e009058
+
+Result: Cloned into a clean folder (prueba_limpia_uif), executed `docker compose up --abort-on-container-exit --exit-code-from runner`, and verified that all 13 queries from Part 2 and the RelaX group export (output/grupo_relax.txt) completed without errors (exit code 0).
